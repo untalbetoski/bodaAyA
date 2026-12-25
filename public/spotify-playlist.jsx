@@ -126,8 +126,18 @@ function SpotifyPlaylistSection({ data, L, lang }) {
   const note = lang === "es"
     ? "Agrega directamente en Spotify esa canción que te haría salir a la pista. La lista es compartida para que todos podamos sumar música."
     : "Add directly on Spotify the song that would get you on the dance floor. The playlist is shared so everyone can add music.";
-  const button = lang === "es" ? "Abrir playlist en Spotify" : "Open playlist on Spotify";
-  const hint = lang === "es" ? "Se abrirá Spotify en una pestaña nueva." : "Spotify will open in a new tab.";
+  const es = lang === "es";
+  const button = es ? "Unirme en Spotify" : "Join on Spotify";
+  const hint = es ? "Abre la invitación en la app de Spotify y acepta unirte. Si se abre el navegador, copia el enlace y pégalo en Buscar dentro de la app." : "Open the invitation in the Spotify app and accept it. If your browser opens, copy the link and paste it into Search in the app.";
+  const [status, setStatus] = React.useState("");
+  async function copyInvite() {
+    try {
+      await navigator.clipboard.writeText(links.url);
+      setStatus("copied");
+    } catch (error) {
+      setStatus("manual");
+    }
+  }
 
   return (
     <section className="s" id="playlist">
@@ -148,9 +158,16 @@ function SpotifyPlaylistSection({ data, L, lang }) {
                 <div className="micro" style={{ color:"var(--sage-deep)", marginBottom:8 }}>Spotify</div>
                 <div style={{ fontSize:18, color:"var(--ink-soft)", fontStyle:"italic", lineHeight:1.55 }}>{hint}</div>
               </div>
-              <a className="btn btn-filled" href={links.url} target="_blank" rel="noopener noreferrer" style={{ textDecoration:"none" }}>
+              <a className="btn btn-filled" href={links.url} rel="noopener noreferrer" style={{ textDecoration:"none" }}>
                 {button}
               </a>
+            </div>
+            <div>
+              <button type="button" className="btn" onClick={copyInvite}>{es ? "Copiar invitación" : "Copy invitation"}</button>
+              <div role="status" style={{marginTop:8}}>
+                {status === "copied" && (es ? "Enlace copiado. Pégalo en Buscar en Spotify." : "Link copied. Paste it into Spotify Search.")}
+                {status === "manual" && <input aria-label={es ? "Enlace de invitación" : "Invitation link"} readOnly value={links.url} onFocus={e => e.target.select()} style={{width:"100%",fontSize:16}} />}
+              </div>
             </div>
             <iframe
               title="Spotify playlist Andrea y Alberto"
