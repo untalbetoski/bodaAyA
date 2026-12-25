@@ -103,7 +103,7 @@ aaLoadScriptSync('admin-panel-repair.js?v=11', { name:'AdminPanelRepair' });
   }
 })();
 
-const SPOTIFY_PLAYLIST_URL = "https://open.spotify.com/playlist/2yuFG9u83IBvIlOmMyiBj7?si=RXLU1cmqTAC61rMMHD58Cg&pt=ab3cf25b4dfbfd4c75055e8ceaa97445&pi=iBlavtqCS1G2-";
+const SPOTIFY_PLAYLIST_URL = "https://open.spotify.com/playlist/2yuFG9u83IBvIlOmMyiBj7?si=8HSfVJBtQFqnMCdnxdFAwA&utm_source=copy-link&pt=7abe3acd44e9e78054f24448ac792212&pi=1Oc-kEm1SbCyG";
 const SPOTIFY_EMBED_URL = "https://open.spotify.com/embed/playlist/2yuFG9u83IBvIlOmMyiBj7?utm_source=generator&theme=0";
 
 function aaSpotifyPlaylistLinks(value) {
@@ -119,7 +119,9 @@ window.aaSpotifyPlaylistLinks = aaSpotifyPlaylistLinks;
 window.aaSpotifyDefaultUrl = SPOTIFY_PLAYLIST_URL;
 
 function SpotifyPlaylistSection({ data, L, lang }) {
-  const links = aaSpotifyPlaylistLinks(data?.spotify_playlist_url) || aaSpotifyPlaylistLinks(SPOTIFY_PLAYLIST_URL);
+  const saved = aaSpotifyPlaylistLinks(data?.spotify_playlist_url);
+  const links = saved && new URL(saved.url).searchParams.get("pt") !== "ab3cf25b4dfbfd4c75055e8ceaa97445"
+    ? saved : aaSpotifyPlaylistLinks(SPOTIFY_PLAYLIST_URL);
   const title = lang === "es" ? "Ayúdanos a armar la playlist" : "Help us build the playlist";
   const note = lang === "es"
     ? "Agrega directamente en Spotify esa canción que te haría salir a la pista. La lista es compartida para que todos podamos sumar música."
