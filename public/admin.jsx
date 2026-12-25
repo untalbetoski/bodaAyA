@@ -60,6 +60,7 @@ function AdminPanel({ open, onClose, data, onChange, lang, L, onLogout, onSave, 
           <Tab id="regalos" label={lang==="es"?"Regalos":"Gifts"} />
           <Tab id="hospedaje" label={lang==="es"?"Hospedaje":"Lodging"} />
           <Tab id="galeria" label={lang==="es"?"Galería":"Gallery"} />
+          <Tab id="spotify" label="Spotify" />
           <Tab id="rsvps" label={lang==="es"?"Respuestas":"Responses"} />
         </div>
 
@@ -207,6 +208,8 @@ function AdminPanel({ open, onClose, data, onChange, lang, L, onLogout, onSave, 
 
           {tab === "galeria" && <GalleryAdmin data={data} onChange={onChange} lang={lang} L={L} />}
 
+          {tab === "spotify" && <SpotifyLinkAdmin data={data} onChange={onChange} lang={lang} />}
+
           {tab === "rsvps" && <RsvpList lang={lang} L={L} reservahubUrl={data.rsvp.reservahub_url} />}
         </div>
 
@@ -224,6 +227,28 @@ function AdminPanel({ open, onClose, data, onChange, lang, L, onLogout, onSave, 
       </aside>
     </React.Fragment>
   );
+}
+
+// Spotify settings use the existing content autosave, not a separate write.
+function SpotifyLinkAdmin({data, onChange, lang}) {
+  const saved = data.spotify_playlist_url || window.aaSpotifyDefaultUrl || "";
+  const [url, setUrl] = useStateA(saved);
+  const [error, setError] = useStateA("");
+  useEffectA(() => { setUrl(saved); setError(""); }, [saved]);
+  const apply = () => {
+    const links = window.aaSpotifyPlaylistLinks?.(url);
+    if (!links) { setError(lang==="es"?"Pega una liga válida de una playlist de open.spotify.com.":"Enter a valid open.spotify.com playlist URL."); return; }
+    setError("");
+    onChange({...data, spotify_playlist_url:links.url});
+  };
+  return <div className="row">
+    <label>{lang==="es"?"Liga de playlist colaborativa de Spotify":"Spotify collaborative playlist link"}</label>
+    <input type="url" value={url} placeholder="https://open.spotify.com/playlist/..." onChange={e=>{setUrl(e.target.value);setError("");}} />
+    <p style={{fontSize:14,lineHeight:1.5,color:"var(--ink-soft)"}}>{lang==="es"?"Copia la liga de invitación a colaborar desde Spotify. Conservaremos sus parámetros de invitación y actualizaremos también el reproductor. Los permisos para agregar canciones se gestionan en Spotify.":"Copy the collaboration invitation from Spotify. The invitation parameters are kept and the player is updated too. Editing permissions are managed in Spotify."}</p>
+    {error && <div role="alert" style={{color:"#a44040",fontSize:13}}>{error}</div>}
+    <button type="button" className="btn btn-filled" onClick={apply}>{lang==="es"?"Aplicar liga":"Apply link"}</button>
+    <a href={window.aaSpotifyPlaylistLinks?.(saved)?.url || window.aaSpotifyDefaultUrl} target="_blank" rel="noopener noreferrer" style={{fontSize:13,color:"var(--sage-deep)"}}>{lang==="es"?"Abrir playlist actual":"Open current playlist"}</a>
+  </div>;
 }
 
 // Login modal
