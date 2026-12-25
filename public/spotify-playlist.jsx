@@ -106,7 +106,20 @@ aaLoadScriptSync('admin-panel-repair.js?v=11', { name:'AdminPanelRepair' });
 const SPOTIFY_PLAYLIST_URL = "https://open.spotify.com/playlist/2yuFG9u83IBvIlOmMyiBj7?si=RXLU1cmqTAC61rMMHD58Cg&pt=ab3cf25b4dfbfd4c75055e8ceaa97445&pi=iBlavtqCS1G2-";
 const SPOTIFY_EMBED_URL = "https://open.spotify.com/embed/playlist/2yuFG9u83IBvIlOmMyiBj7?utm_source=generator&theme=0";
 
+function aaSpotifyPlaylistLinks(value) {
+  try {
+    const u = new URL(String(value || "").trim());
+    if (u.protocol !== "https:" || u.hostname !== "open.spotify.com" || u.username || u.password || u.port) return null;
+    const m = u.pathname.match(/^\/(?:intl-[a-zA-Z-]+\/)?(?:embed\/)?playlist\/([A-Za-z0-9]{22})\/?$/);
+    if (!m) return null;
+    return { url: "https://open.spotify.com/playlist/" + m[1] + u.search, embed: "https://open.spotify.com/embed/playlist/" + m[1] + "?utm_source=generator&theme=0" };
+  } catch(e) { return null; }
+}
+window.aaSpotifyPlaylistLinks = aaSpotifyPlaylistLinks;
+window.aaSpotifyDefaultUrl = SPOTIFY_PLAYLIST_URL;
+
 function SpotifyPlaylistSection({ data, L, lang }) {
+  const links = aaSpotifyPlaylistLinks(data?.spotify_playlist_url) || aaSpotifyPlaylistLinks(SPOTIFY_PLAYLIST_URL);
   const title = lang === "es" ? "Ayúdanos a armar la playlist" : "Help us build the playlist";
   const note = lang === "es"
     ? "Agrega directamente en Spotify esa canción que te haría salir a la pista. La lista es compartida para que todos podamos sumar música."
@@ -133,13 +146,13 @@ function SpotifyPlaylistSection({ data, L, lang }) {
                 <div className="micro" style={{ color:"var(--sage-deep)", marginBottom:8 }}>Spotify</div>
                 <div style={{ fontSize:18, color:"var(--ink-soft)", fontStyle:"italic", lineHeight:1.55 }}>{hint}</div>
               </div>
-              <a className="btn btn-filled" href={SPOTIFY_PLAYLIST_URL} target="_blank" rel="noopener noreferrer" style={{ textDecoration:"none" }}>
+              <a className="btn btn-filled" href={links.url} target="_blank" rel="noopener noreferrer" style={{ textDecoration:"none" }}>
                 {button}
               </a>
             </div>
             <iframe
               title="Spotify playlist Andrea y Alberto"
-              src={SPOTIFY_EMBED_URL}
+              src={links.embed}
               width="100%"
               height="380"
               frameBorder="0"
