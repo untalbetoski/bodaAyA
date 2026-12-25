@@ -103,7 +103,7 @@ aaLoadScriptSync('admin-panel-repair.js?v=11', { name:'AdminPanelRepair' });
   }
 })();
 
-const SPOTIFY_PLAYLIST_URL = "https://open.spotify.com/playlist/2yuFG9u83IBvIlOmMyiBj7?si=8HSfVJBtQFqnMCdnxdFAwA&utm_source=copy-link&pt=7abe3acd44e9e78054f24448ac792212&pi=1Oc-kEm1SbCyG";
+const SPOTIFY_PLAYLIST_URL = "https://open.spotify.com/playlist/2yuFG9u83IBvIlOmMyiBj7?si=MKOfzZ80TQW-UYQXgcbEkA&utm_source=native-share-menu&pt=55c8bf23371883041414531089076687&pi=6S8PePdITTyw-";
 const SPOTIFY_EMBED_URL = "https://open.spotify.com/embed/playlist/2yuFG9u83IBvIlOmMyiBj7?utm_source=generator&theme=0";
 
 function aaSpotifyPlaylistLinks(value) {
@@ -120,7 +120,7 @@ window.aaSpotifyDefaultUrl = SPOTIFY_PLAYLIST_URL;
 
 function SpotifyPlaylistSection({ data, L, lang }) {
   const saved = aaSpotifyPlaylistLinks(data?.spotify_playlist_url);
-  const links = saved && new URL(saved.url).searchParams.get("pt") !== "ab3cf25b4dfbfd4c75055e8ceaa97445"
+  const links = saved && !["ab3cf25b4dfbfd4c75055e8ceaa97445", "7abe3acd44e9e78054f24448ac792212"].includes(new URL(saved.url).searchParams.get("pt"))
     ? saved : aaSpotifyPlaylistLinks(SPOTIFY_PLAYLIST_URL);
   const title = lang === "es" ? "Ayúdanos a armar la playlist" : "Help us build the playlist";
   const note = lang === "es"
