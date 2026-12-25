@@ -208,7 +208,7 @@ function AdminPanel({ open, onClose, data, onChange, lang, L, onLogout, onSave, 
 
           {tab === "galeria" && <GalleryAdmin data={data} onChange={onChange} lang={lang} L={L} />}
 
-          {tab === "spotify" && <SpotifyLinkAdmin data={data} onChange={onChange} lang={lang} />}
+          {tab === "spotify" && <><SpotifyLinkAdmin data={data} onChange={onChange} lang={lang} />{open && <SongInbox es={lang==="es"} />}</>}
 
           {tab === "rsvps" && <RsvpList lang={lang} L={L} reservahubUrl={data.rsvp.reservahub_url} />}
         </div>
@@ -620,3 +620,26 @@ function DesignAdmin({ tweaks, setTweak, palettes, lang }) {
 }
 
 Object.assign(window, { AdminPanel, AdminLogin, GalleryAdmin, DesignAdmin });
+
+function SongInbox({es}) {
+  const [page,go]=React.useState(0), [tick,refresh]=React.useState(0), [result,set]=React.useState(null);
+  React.useEffect(()=>{
+    let active=true;
+    set(null);
+    fetch('/api/songs?page='+page,{cache:'no-store'}).then(r=>r.json()).then(x=>{
+      if(active) set(x.ok && Array.isArray(x.data) ? x : false);
+    }).catch(()=>{if(active)set(false)});
+    return ()=>{active=false};
+  },[page,tick]);
+  return <section style={{marginTop:28,borderTop:'1px solid var(--line)',paddingTop:16}}>
+    <h3>{es?'Sugerencias musicales':'Song requests'} {result ? '('+result.count+')':''}</h3>
+    <button type="button" className="btn" onClick={()=>{go(0);refresh(x=>x+1)}}>{es?'Actualizar':'Refresh'}</button>
+    <p role="status">{result===null?'…':!result?(es?'No se pudo cargar la lista.':'Could not load requests.'):!result.count?(es?'Aún no hay sugerencias.':'No requests yet.'):''}</p>
+    {result && result.data.map(s=><div key={s.id} style={{padding:'14px 0',borderBottom:'1px solid var(--line)',overflowWrap:'anywhere'}}>
+      <strong>{s.title}</strong> · {s.artist}<br/>
+      <a style={{color:'inherit',fontSize:14,textDecoration:'underline'}} target="_blank" rel="noopener noreferrer" href={'https://open.spotify.com/search/'+encodeURIComponent(s.title+' '+s.artist)}>{es?'Buscar en Spotify':'Search Spotify'}</a>
+    </div>)}
+    {page>0 && <button type="button" onClick={()=>go(page-1)}>{es?'Anterior':'Previous'}</button>}
+    {result && result.count>50*(page+1) && <button type="button" onClick={()=>go(page+1)}>{es?'Siguiente':'Next'}</button>}
+  </section>;
+}
