@@ -319,13 +319,29 @@ app.post('/api/rsvp', async (req, res) => {
   } catch(e) { return res.status(500).json({ ok:false, error:e.message }); }
 });
 app.get('/api/rsvps', async (req, res) => res.json({ ok:true, data:await readJSON('rsvps.json') || [] }));
-app.post('/api/song', async (req, res) => {
-  let songs = await readJSON('songs.json') || [];
-  songs.push({ ...req.body, submittedAt:new Date().toISOString() });
-  await writeJSON('songs.json', songs);
-  res.json({ ok:true });
+const cleanSong = value => typeof value === 'string' ? value.normalize('NFC').trim().replace(/\s+/g,' ') : '';
+app.post('/api/song', async (req,res) => {
+  const title = cleanSong(req.body?.title), artist = cleanSong(req.body?.artist);
+  if (!title || !artist || title.length>120 || artist.length>100 || /https?:\/\/|www\.|[\x00-\x1f]/i.test(title+artist))
+    return res.status(400).json({ok:false});
+  try {
+    const {error} = await cloud.from('boda_song_requests').insert({title,artist});
+    if (error?.code === '23505') return res.json({ok:true,duplicate:true});
+    if (error) throw error;
+    res.status(201).json({ok:true});
+  } catch { res.status(503).json({ok:false}); }
 });
-app.get('/api/songs', async (req, res) => res.json({ ok:true, data:await readJSON('songs.json') || [] }));
+app.get('/api/songs', async (req,res) => {
+  res.set('Cache-Control','no-store');
+  const page = Number(req.query.page || 0);
+  if (!Number.isSafeInteger(page) || page<0 || page>100000) return res.status(400).json({ok:false});
+  try {
+    const {data,count,error} = await cloud.from('boda_song_requests')
+      .select('title,artist,created_at,id',{count:'exact'}).order('created_at',{ascending:false}).order('id').range(page*50,page*50+49);
+    if (error) throw error;
+    res.json({ok:true,data,count});
+  } catch { res.status(503).json({ok:false}); }
+});
 app.get('/api/health', (req, res) => res.json({ ok:true, timestamp:new Date().toISOString(), cloud:cloudReady(), persistence:'supabase-storage' }));
 app.get('*', sendIndex);
 app.use((err, req, res, next) => res.status(500).json({ ok:false, error:'Internal error' }));
